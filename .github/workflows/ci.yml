@@ -22,7 +22,7 @@ jobs:
           cache: maven
       - name: Run JUnit 5 + REST Assured + WireMock suite
         run: mvn -B test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: surefire-reports
@@ -62,7 +62,7 @@ jobs:
           done
           /tmp/apache-jmeter-5.6.3/bin/jmeter -n -t perf/smoke.jmx -Jport=18080 -l target/jmeter-smoke.jtl
           awk -F',' 'NR>1 {total++; if ($8!="true") fail++} END {print "JMeter samples="total" failures="fail+0; if (total==0 || fail>0) exit 1}' target/jmeter-smoke.jtl
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: jmeter-smoke-results
