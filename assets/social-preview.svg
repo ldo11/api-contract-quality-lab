@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="api-contract-quality-lab social preview">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="10" fill="url(#accent)"/>
+
+  <text x="80" y="130" font-family="ui-monospace, Menlo, monospace" font-size="24" fill="#fbbf24">ldo11 / showcase repository</text>
+  <text x="80" y="220" font-family="ui-sans-serif, system-ui, sans-serif" font-size="60" font-weight="800" fill="#f8fafc">api-contract-quality-lab</text>
+  <text x="80" y="290" font-family="ui-sans-serif, system-ui, sans-serif" font-size="28" fill="#cbd5e1">Java 17 · REST Assured · WireMock · JSON Schema · JMeter</text>
+  <text x="80" y="334" font-family="ui-sans-serif, system-ui, sans-serif" font-size="28" fill="#cbd5e1">RFC 7807 · Idempotency · Pagination · Auth &amp; BOLA Security</text>
+
+  <g transform="translate(80, 410)" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#e2e8f0">
+    <rect x="0" y="0" width="235" height="58" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+    <text x="117" y="36" text-anchor="middle">Schema Contracts</text>
+
+    <rect x="260" y="0" width="230" height="58" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+    <text x="375" y="36" text-anchor="middle">WireMock Faults</text>
+
+    <rect x="515" y="0" width="245" height="58" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+    <text x="637" y="36" text-anchor="middle">Idempotency 409</text>
+
+    <rect x="785" y="0" width="230" height="58" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+    <text x="900" y="36" text-anchor="middle">JMeter CI Smoke</text>
+  </g>
+
+  <text x="80" y="575" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" fill="#94a3b8">Luat Do · Senior SDET · AI-Augmented Quality Engineering · MIT License</text>
+</svg>

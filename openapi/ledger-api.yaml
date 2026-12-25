@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: Payment Ledger API (Quality Lab SUT)
+  version: 1.0.0
+  description: Deterministic in-repo Payment Ledger API for contract, security, idempotency, pagination, and fault-injection testing.
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service healthy
+  /api/v1/payments:
+    get:
+      summary: List tenant-scoped payments with cursor pagination
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated list of payments
+        '400':
+          description: Invalid pagination parameter (RFC 7807)
+        '401':
+          description: Missing or invalid bearer token (RFC 7807)
+    post:
+      summary: Create idempotent payment after upstream risk check
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Payment settled (or idempotent replay)
+        '400':
+          description: Validation error or malformed JSON (RFC 7807)
+        '401':
+          description: Unauthorized (RFC 7807)
+        '403':
+          description: Insufficient scope (RFC 7807)
+        '409':
+          description: Idempotency key conflict (RFC 7807)
+        '422':
+          description: Rejected by risk policy (RFC 7807)
+        '502':
+          description: Upstream contract violation (RFC 7807)
+        '503':
+          description: Upstream risk service unavailable (RFC 7807)
+  /api/v1/payments/{id}:
+    get:
+      summary: Retrieve single tenant-scoped payment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Payment found
+        '401':
+          description: Unauthorized (RFC 7807)
+        '403':
+          description: Cross-tenant access forbidden (RFC 7807)
+        '404':
+          description: Payment not found (RFC 7807)

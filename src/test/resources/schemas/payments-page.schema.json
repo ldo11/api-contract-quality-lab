@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["items", "limit", "nextCursor", "total"],
+  "additionalProperties": false,
+  "properties": {
+    "items": { "type": "array" },
+    "limit": { "type": "integer", "minimum": 1, "maximum": 50 },
+    "nextCursor": { "type": ["string", "null"] },
+    "total": { "type": "integer", "minimum": 0 }
+  }
+}

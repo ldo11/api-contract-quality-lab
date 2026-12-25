@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: Maven Contract & Fault Suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Run JUnit 5 + REST Assured + WireMock suite
+        run: mvn -B test
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          retention-days: 14
+
+  jmeter-smoke:
+    name: JMeter Smoke Gate
+    needs: api-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Compile and prepare runtime classpath
+        run: mvn -B -q test-compile dependency:build-classpath -Dmdep.outputFile=target/cp.txt
+      - name: Download Apache JMeter 5.6.3 with SHA-512 verification
+        run: |
+          JMETER_VER="5.6.3"
+          curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VER}.tgz" -o /tmp/jmeter.tgz
+          curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VER}.tgz.sha512" -o /tmp/jmeter.tgz.sha512
+          EXPECTED=$(awk '{print $1}' /tmp/jmeter.tgz.sha512)
+          ACTUAL=$(sha512sum /tmp/jmeter.tgz | awk '{print $1}')
+          test "$EXPECTED" = "$ACTUAL"
+          tar -xzf /tmp/jmeter.tgz -C /tmp
+      - name: Start LedgerApiServer and execute JMeter smoke plan
+        run: |
+          java -Dport=18080 -cp "target/classes:$(cat target/cp.txt)" com.ldo11.lab.LedgerApiServer > /tmp/sut.log 2>&1 &
+          SUT_PID=$!
+          trap "kill $SUT_PID || true" EXIT
+          for i in $(seq 1 20); do
+            curl -sf http://127.0.0.1:18080/api/health && break
+            sleep 0.5
+          done
+          /tmp/apache-jmeter-5.6.3/bin/jmeter -n -t perf/smoke.jmx -Jport=18080 -l target/jmeter-smoke.jtl
+          awk -F',' 'NR>1 {total++; if ($8!="true") fail++} END {print "JMeter samples="total" failures="fail+0; if (total==0 || fail>0) exit 1}' target/jmeter-smoke.jtl
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: jmeter-smoke-results
+          path: target/jmeter-smoke.jtl
+          retention-days: 14
