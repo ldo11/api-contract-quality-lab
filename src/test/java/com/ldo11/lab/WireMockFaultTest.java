@@ -104,4 +104,24 @@ class WireMockFaultTest extends BaseLabTest {
             .statusCode(503)
             .contentType("application/problem+json");
     }
+
+    @Test
+    void nonJsonHtmlUpstreamResponseMapsTo502BadGateway() {
+        wireMock.stubFor(get(urlPathEqualTo("/risk/score"))
+            .willReturn(aResponse().withStatus(200)
+                .withHeader("Content-Type", "text/html")
+                .withBody("<html><body>Upstream proxy HTML page</body></html>")));
+
+        given()
+            .header("Authorization", "Bearer " + LedgerApiServer.TOKEN_TENANT_A_WRITER)
+            .contentType(ContentType.JSON)
+            .body(Map.of("recipientId", "rcp-html-fault", "amount", 100.00, "currency", "USD"))
+        .when()
+            .post("/api/v1/payments")
+        .then()
+            .statusCode(502)
+            .contentType("application/problem+json")
+            .body(matchesJsonSchemaInClasspath("schemas/problem-details.schema.json"))
+            .body("title", equalTo("Upstream Contract Violation"));
+    }
 }

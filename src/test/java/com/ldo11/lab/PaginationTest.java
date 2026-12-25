@@ -64,4 +64,16 @@ class PaginationTest extends BaseLabTest {
             .statusCode(200)
             .body("items.size()", equalTo(0));
     }
+
+    @Test
+    void urlEncodedCursorParameterIsDecodedProperly() {
+        given()
+            .urlEncodingEnabled(false)
+            .header("Authorization", "Bearer " + LedgerApiServer.TOKEN_TENANT_A_VIEWER)
+        .when()
+            .get("/api/v1/payments?cursor=pay%2D0002&limit=2")
+        .then()
+            .statusCode(200)
+            .body("items[0].id", equalTo("pay-0003"));
+    }
 }

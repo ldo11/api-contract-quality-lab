@@ -81,4 +81,33 @@ class SecurityAndNegativeTest extends BaseLabTest {
             .contentType("application/problem+json")
             .body("title", equalTo("Invalid JSON"));
     }
+
+    @Test
+    void tamperedBearerTokenReturns401ProblemDetails() {
+        given()
+            .header("Authorization", "Bearer tampered-or-expired-token-value")
+        .when()
+            .get("/api/v1/payments")
+        .then()
+            .statusCode(401)
+            .contentType("application/problem+json")
+            .body(matchesJsonSchemaInClasspath("schemas/problem-details.schema.json"))
+            .body("title", equalTo("Unauthorized"));
+    }
+
+    @Test
+    void oversizedPayloadExceeding16KbReturns413ProblemDetails() {
+        String hugeNotes = "X".repeat(18 * 1024);
+        given()
+            .header("Authorization", "Bearer " + LedgerApiServer.TOKEN_TENANT_A_WRITER)
+            .contentType(ContentType.JSON)
+            .body(Map.of("recipientId", "rcp-large", "amount", 25.00, "currency", "USD", "padding", hugeNotes))
+        .when()
+            .post("/api/v1/payments")
+        .then()
+            .statusCode(413)
+            .contentType("application/problem+json")
+            .body(matchesJsonSchemaInClasspath("schemas/problem-details.schema.json"))
+            .body("title", equalTo("Payload Too Large"));
+    }
 }

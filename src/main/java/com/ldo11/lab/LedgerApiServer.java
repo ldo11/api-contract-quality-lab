@@ -1,5 +1,6 @@
 package com.ldo11.lab;
 
+import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
@@ -11,6 +12,7 @@ import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -365,9 +367,11 @@ public final class LedgerApiServer {
             return num.intValue();
         } catch (HttpTimeoutException e) {
             return -1;
+        } catch (JacksonException e) {
+            return -2;
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
-            return e.getMessage() != null && e.getMessage().contains("Unrecognized") ? -2 : -1;
+            return -1;
         } catch (Exception e) {
             return -2;
         }
@@ -384,7 +388,9 @@ public final class LedgerApiServer {
         for (String pair : rawQuery.split("&")) {
             int idx = pair.indexOf('=');
             if (idx > 0) {
-                out.put(pair.substring(0, idx), pair.substring(idx + 1));
+                String k = URLDecoder.decode(pair.substring(0, idx), StandardCharsets.UTF_8);
+                String v = URLDecoder.decode(pair.substring(idx + 1), StandardCharsets.UTF_8);
+                out.put(k, v);
             }
         }
         return out;
